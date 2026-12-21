@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react'
 import { models, sources } from '../models'
 import { type Draft, draft, estimate, example, quote } from '../workload'
 import Workload from './Workload'
+import Intake from './Intake'
+import Report from './Report'
 
 const initial: Draft = { lines: [example], committed: false }
 const storageKey = 'tokentab-v1'
@@ -19,7 +21,15 @@ export default function Calculator() {
   const [status, setStatus] = useState('Example data')
   const prices = useRef<HTMLDialogElement>(null)
   const addButton = useRef<HTMLButtonElement>(null)
-  const bill = estimate(form)
+  const [report, setReport] = useState(false)
+  const [reviewing, setReviewing] = useState(false)
+  const bill = reviewing ? null : estimate(form)
+
+  function showReport(open: boolean) {
+    setReport(open)
+    window.scrollTo(0, 0)
+    requestAnimationFrame(() => document.querySelector('h1')?.focus())
+  }
 
   useEffect(() => {
     try {
@@ -79,160 +89,194 @@ export default function Calculator() {
         </div>
       </header>
       <main className="wrap">
-        <div className="intro row">
-          <div>
-            <h1>LLM cost calculator</h1>
-            <p>See what your API calls cost and how much you could save with batch pricing.</p>
-          </div>
-          <div className="row">
-            <a className="jump" href="#estimate">
-              View estimate
-              <ArrowDown size={15} />
-            </a>
-            <button
-              type="button"
-              className="reset"
-              onClick={() => {
-                if (!window.confirm('Replace all workloads with the example?')) return
-                save(initial)
-                try {
-                  localStorage.removeItem(storageKey)
-                  setStatus('Example data')
-                } catch {
-                  setStatus('Example data · changes are temporary')
-                }
-              }}
-            >
-              <RotateCcw size={15} />
-              Reset example
-            </button>
-          </div>
-        </div>
-        <div className="calculator">
-          <div className="editor">
-            {form.lines.map((line, i) => {
-              const cost = quote(line)
-              return (
-                <Workload
-                  key={line.id}
-                  line={line}
-                  number={i + 1}
-                  cost={cost ? `${money(cost.total)} / mo` : 'Incomplete'}
-                  change={(fields) =>
-                    save({
-                      ...form,
-                      lines: form.lines.map((item, j) => (j === i ? { ...item, ...fields } : item)),
-                    })
-                  }
-                  remove={
-                    form.lines.length > 1
-                      ? () => save({ ...form, lines: form.lines.filter((_, j) => j !== i) })
-                      : undefined
-                  }
-                />
-              )
-            })}
-            <button className="add" type="button" ref={addButton} onClick={addLine}>
-              <Plus size={18} />
-              Add workload
-            </button>
-            <div className="status" role="status">
-              {status === 'Saved on this device' && <Check size={15} />}
-              {status}
+        {report ? (
+          <Report
+            form={form}
+            onEdit={() => showReport(false)}
+            onCommitment={(committed) => save({ ...form, committed })}
+          />
+        ) : (
+          <>
+            <div className="intro row">
+              <div>
+                <h1 tabIndex={-1}>{reviewing ? 'Review your workloads' : 'LLM cost calculator'}</h1>
+                <p>
+                  {reviewing
+                    ? 'Check each field before replacing your current workloads. No costs have been calculated for these drafts.'
+                    : 'Estimate your bill, compare models and see where you could save.'}
+                </p>
+              </div>
+              {!reviewing && (
+                <div className="row">
+                  <a className="jump" href="#estimate">
+                    View estimate
+                    <ArrowDown size={15} />
+                  </a>
+                  <button
+                    type="button"
+                    className="reset"
+                    onClick={() => {
+                      if (!window.confirm('Replace all workloads with the example?')) return
+                      save(initial)
+                      try {
+                        localStorage.removeItem(storageKey)
+                        setStatus('Example data')
+                      } catch {
+                        setStatus('Example data · changes are temporary')
+                      }
+                    }}
+                  >
+                    <RotateCcw size={15} />
+                    Reset example
+                  </button>
+                </div>
+              )}
             </div>
-          </div>
-          <aside id="estimate">
-            {!bill ? (
-              <div className="receipt">Fill in the missing counts to see your total.</div>
-            ) : (
-              <>
-                <div className="receipt">
-                  <div className="row">
-                    <h2>
-                      <ReceiptText size={19} />
-                      Monthly spend
-                    </h2>
-                    <span className="unit">USD</span>
+            <Intake onReview={setReviewing} onApply={(lines) => save({ ...form, lines })} />
+            {!reviewing && (
+              <div className="calculator">
+                <div className="editor">
+                  {form.lines.map((line, i) => {
+                    const cost = quote(line)
+                    return (
+                      <Workload
+                        key={line.id}
+                        line={line}
+                        number={i + 1}
+                        cost={cost ? `${money(cost.total)} / mo` : 'Incomplete'}
+                        change={(fields) =>
+                          save({
+                            ...form,
+                            lines: form.lines.map((item, j) =>
+                              j === i ? { ...item, ...fields } : item,
+                            ),
+                          })
+                        }
+                        remove={
+                          form.lines.length > 1
+                            ? () => save({ ...form, lines: form.lines.filter((_, j) => j !== i) })
+                            : undefined
+                        }
+                      />
+                    )
+                  })}
+                  <button className="add" type="button" ref={addButton} onClick={addLine}>
+                    <Plus size={18} />
+                    Add workload
+                  </button>
+                  <div className="status" role="status">
+                    {status === 'Saved on this device' && <Check size={15} />}
+                    {status}
                   </div>
-                  <div className="amount" aria-live="polite">
-                    {money(bill.current)}
-                  </div>
-                  <div className="bar" aria-hidden="true" style={{ opacity: bill.current ? 1 : 0 }}>
-                    <span
-                      style={{ width: bill.current ? `${(bill.input / bill.current) * 100}%` : 0 }}
-                    />
-                  </div>
-                  <dl>
-                    <div>
-                      <dt>
-                        <i className="dot" />
-                        Input tokens
-                      </dt>
-                      <dd>{money(bill.input)}</dd>
-                    </div>
-                    <div>
-                      <dt>
-                        <i className="dot output" />
-                        Output tokens
-                      </dt>
-                      <dd>{money(bill.output)}</dd>
-                    </div>
-                  </dl>
-                  <div className="rule" />
-                  <div className="row">
-                    <span>Batch savings</span>
-                    <strong>{money(bill.batch)}</strong>
-                  </div>
-                  <label className="switch row">
-                    <span>
-                      Meterline commitment <em>20% off</em>
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={form.committed}
-                      onChange={(e) => save({ ...form, committed: e.target.checked })}
-                    />
-                  </label>
-                  {form.committed && (
-                    <div className="row saving">
-                      <span>Commitment savings</span>
-                      {money(bill.capacity)}
-                    </div>
+                </div>
+                <aside id="estimate">
+                  {!bill ? (
+                    <div className="receipt">Fill in the missing counts to see your total.</div>
+                  ) : (
+                    <>
+                      <div className="receipt">
+                        <div className="row">
+                          <h2>
+                            <ReceiptText size={19} />
+                            Current monthly spend
+                          </h2>
+                          <span className="unit">USD</span>
+                        </div>
+                        <div className="amount" aria-live="polite">
+                          {money(bill.current)}
+                        </div>
+                        <div
+                          className="bar"
+                          aria-hidden="true"
+                          style={{ opacity: bill.current ? 1 : 0 }}
+                        >
+                          <span
+                            style={{ width: bill.current ? `${(bill.input / bill.current) * 100}%` : 0 }}
+                          />
+                        </div>
+                        <dl>
+                          <div>
+                            <dt>
+                              <i className="dot" />
+                              Input tokens
+                            </dt>
+                            <dd>{money(bill.input)}</dd>
+                          </div>
+                          <div>
+                            <dt>
+                              <i className="dot output" />
+                              Output tokens
+                            </dt>
+                            <dd>{money(bill.output)}</dd>
+                          </div>
+                        </dl>
+                        <div className="rule" />
+                        <div className="row">
+                          <span>Batch savings</span>
+                          <strong>{money(bill.batch)}</strong>
+                        </div>
+                        <label className="switch row">
+                          <span>
+                            Meterline commitment <em>20% off</em>
+                          </span>
+                          <input
+                            type="checkbox"
+                            checked={form.committed}
+                            onChange={(e) => save({ ...form, committed: e.target.checked })}
+                          />
+                        </label>
+                        {form.committed && (
+                          <div className="row saving">
+                            <span>Commitment savings</span>
+                            {money(bill.capacity)}
+                          </div>
+                        )}
+                        <div className="rule" />
+                        <div className="row after">
+                          <span>Same model</span>
+                          <strong>
+                            {money(bill.monthly)}
+                            <small> / mo</small>
+                          </strong>
+                        </div>
+                      </div>
+                      <div className="coupon" aria-live="polite">
+                        <span>Annual savings on current models</span>
+                        <strong>{money(bill.annualSavings)}</strong>
+                        <span>{money(bill.batch + bill.capacity)} saved per month</span>
+                      </div>
+                    </>
                   )}
-                  <div className="rule" />
-                  <div className="row after">
-                    <span>After discounts</span>
-                    <strong>
-                      {money(bill.monthly)}
-                      <small> / mo</small>
-                    </strong>
-                  </div>
-                </div>
-                <div className="coupon" aria-live="polite">
-                  <span>Potential annual savings</span>
-                  <strong>{money(bill.annualSavings)}</strong>
-                  <span>{money(bill.batch + bill.capacity)} saved per month</span>
-                </div>
-              </>
+                  <button
+                    type="button"
+                    className="primary compare"
+                    disabled={!bill}
+                    onClick={() => showReport(true)}
+                  >
+                    Compare models &amp; savings <ArrowUpRight size={18} />
+                  </button>
+                  <details>
+                    <summary>How is this calculated?</summary>
+                    <p>
+                      We price input and output separately at standard text rates. Split short and long
+                      requests into different workloads if they cross a pricing threshold.
+                    </p>
+                    <p>
+                      Batch pricing halves the cost of eligible requests, assuming the same average token
+                      counts. DeepSeek uses the selected time band instead. The optional Meterline
+                      scenario takes another 20% off the remaining bill.
+                    </p>
+                    <p>
+                      This initial estimate keeps your models and excludes caching. Open the comparison
+                      to evaluate your task, quality and repeated prefix. Annual figures assume 12
+                      identical months.
+                    </p>
+                  </details>
+                </aside>
+              </div>
             )}
-            <details>
-              <summary>How is this calculated?</summary>
-              <p>
-                We price input and output separately at standard text rates. Split short and long
-                requests into different workloads if they cross a pricing threshold.
-              </p>
-              <p>
-                Batch pricing halves the cost of eligible requests, assuming the same average token
-                counts. DeepSeek uses the selected time band instead. The optional Meterline scenario
-                takes another 20% off the remaining bill.
-              </p>
-              <p>
-                Annual savings assume 12 identical months. Task, quality and repeated prefix are saved
-                for later comparisons. This estimate excludes cache hits, model changes, taxes and tools.
-              </p>
-            </details>
-          </aside>
-        </div>
+          </>
+        )}
       </main>
       <dialog ref={prices} aria-label="Model prices">
         <div className="row">

@@ -21,3 +21,11 @@
 **Learned:** Half of a $240 workload at half price saves $60. That leaves $180, so the commitment saves another $36. Taking 20% off the original bill would overstate savings by $12 a month.
 **Stuck on:** DeepSeek lists two models. The older Flash names point to the same one, so the dropdown only shows two. A repeated prefix alone also doesn't tell me how often the cache will hit.
 **Tomorrow:** Work out when caching is worth it, compare models by task and connect the plain-English form.
+
+## Day 4 — 2026-12-21
+
+**Hours worked:** 13
+**Shipped today:** Added a savings report and a form that turns a short description into editable workloads. You can compare a full switch with moving just 20% of requests or keeping the same model.
+**Learned:** The example repeats 30% of a 1,500-token prompt. That's only 450 tokens, so it doesn't reach Sol's 1,024-token cache minimum. Even a 100% hit rate saves nothing there.
+**Stuck on:** The intake tests use mock responses. I still need to check a real request with OpenAI and Upstash connected.
+**Tomorrow:** Save reports, add share links with previews and set up the email form.

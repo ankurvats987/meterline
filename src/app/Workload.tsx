@@ -7,7 +7,8 @@ type Props = {
   number: number
   change: (fields: Partial<Line>) => void
   remove?: () => void
-  cost: string
+  cost?: string
+  inferred?: string[]
 }
 
 const counts = [
@@ -16,13 +17,16 @@ const counts = [
   ['outputTokensPerRequest', 'Avg. output tokens'],
 ] as const
 
-export default function Workload({ line, number, change, remove, cost }: Props) {
+export default function Workload({ line, number, change, remove, cost, inferred }: Props) {
   const model = models.find((m) => m.name === line.model)
   if (!model) return null
   const { provider } = model
   const rates = ratesFor(model, Number(line.inputTokensPerRequest), line.peak)
-  const prefix = Math.round((Number(line.inputTokensPerRequest) * line.prefix) / 100)
+  const prefix = Math.floor((Number(line.inputTokensPerRequest) * line.prefix) / 100)
   const deepSeek = provider === 'DeepSeek'
+
+  const mark = (field: string) =>
+    inferred?.includes(field) ? <span className="inferred">Inferred</span> : null
 
   return (
     <section className="workload" aria-label={`Workload ${number}`}>
@@ -42,7 +46,7 @@ export default function Workload({ line, number, change, remove, cost }: Props) 
       </div>
       <div className="fields">
         <label>
-          Provider
+          Provider {mark('provider')}
           <select
             value={provider}
             onChange={(event) => {
@@ -56,7 +60,7 @@ export default function Workload({ line, number, change, remove, cost }: Props) 
           </select>
         </label>
         <label>
-          Model
+          Model {mark('model')}
           <select value={line.model} onChange={(e) => change({ model: e.target.value })}>
             {models
               .filter((m) => m.provider === provider)
@@ -66,12 +70,14 @@ export default function Workload({ line, number, change, remove, cost }: Props) 
           </select>
         </label>
       </div>
-      <a className="rate" href={sources[provider]} target="_blank" rel="noreferrer">
-        {'$'}
-        {rates.inputPerMillion} input · {'$'}
-        {rates.outputPerMillion} output per 1M tokens
-        {rates === model.long && ' · Long prompt'} <ArrowUpRight size={14} />
-      </a>
+      {!inferred && (
+        <a className="rate" href={sources[provider]} target="_blank" rel="noreferrer">
+          {'$'}
+          {rates.inputPerMillion} input · {'$'}
+          {rates.outputPerMillion} output per 1M tokens
+          {rates === model.long && ' · Long prompt'} <ArrowUpRight size={14} />
+        </a>
+      )}
       {deepSeek && (
         <label className="peak">
           <input
@@ -79,13 +85,13 @@ export default function Workload({ line, number, change, remove, cost }: Props) 
             checked={line.peak}
             onChange={(e) => change({ peak: e.target.checked })}
           />
-          Use peak rates (2× off-peak)
+          Use peak rates (2× off-peak) {mark('peak')}
         </label>
       )}
       <div className="fields counts">
         {counts.map(([field, label]) => (
           <label key={field}>
-            {label}
+            {label} {mark(field)}
             <input
               type="number"
               inputMode="numeric"
@@ -105,7 +111,7 @@ export default function Workload({ line, number, change, remove, cost }: Props) 
       </div>
       <div className="fields">
         <label>
-          Task type
+          Task type {mark('task')}
           <select value={line.task} onChange={(e) => change({ task: e.target.value as Line['task'] })}>
             {tasks.map((task) => (
               <option key={task}>{task}</option>
@@ -113,7 +119,7 @@ export default function Workload({ line, number, change, remove, cost }: Props) 
           </select>
         </label>
         <label>
-          Quality requirement
+          Quality requirement {mark('quality')}
           <select
             value={line.quality}
             onChange={(e) => change({ quality: e.target.value as Line['quality'] })}
@@ -127,7 +133,7 @@ export default function Workload({ line, number, change, remove, cost }: Props) 
       <div className="fields sliders">
         <label>
           <span className="row">
-            Repeated prefix <b>{line.prefix}%</b>
+            Repeated prefix {mark('prefix')} <b>{line.prefix}%</b>
           </span>
           <input
             type="range"
@@ -140,7 +146,7 @@ export default function Workload({ line, number, change, remove, cost }: Props) 
         </label>
         <label>
           <span className="row">
-            Can wait 24 hours <b>{line.batch}%</b>
+            Can wait 24 hours {mark('batch')} <b>{line.batch}%</b>
           </span>
           <input
             type="range"

@@ -1,0 +1,84 @@
+h1:focus { outline: none; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+.primary {
+  background: var(--purple); padding: 12px 17px; border-radius: 9px; color: white;
+  justify-content: center; font-size: 14px;
+}
+.primary:hover { background: #4b30b5; color: white; }
+.compare { width: 100%; margin-top: 17px; }
+.intake { margin: -9px 0 18px; }
+.openIntake, .back { color: #573ac6; }
+.openIntake span, .inferred {
+  background: #e8e3fc; color: #5038ae; font-size: 11px;
+  padding: 2px 7px; border-radius: 5px; display: inline-block;
+}
+.inferred { background: #fff1d7; color: #814600; }
+.prompt, .panel {
+  background: white; border: 1px solid var(--border);
+  padding: 23px 25px; border-radius: 16px; min-width: 0;
+}
+.prompt { margin-top: 7px; }
+.prompt label { font-weight: 700; }
+.prompt textarea {
+  display: block; width: 100%; padding: 12px; font: inherit; margin: 12px 0;
+  color: var(--ink); border-radius: 8px; border: 1px solid #bebed0; resize: vertical;
+}
+.prompt span, .reportTitle span, .choice span, .eyebrow { color: var(--muted); font-size: 13px; }
+.prompt p, .warning { color: #993022; }
+.review { max-width: 750px; padding-bottom: 48px; margin: auto; }
+.review > p { margin: 20px 0; }
+.review > .row { margin-top: 16px; }
+.review .sliders .row { flex-wrap: wrap; }
+.report { padding: 22px 0 55px; overflow-wrap: anywhere; }
+.reportTitle { margin: 18px 0 24px; }
+.totals {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+  color: #e4dff6; background: #202035; border-radius: 17px; overflow: hidden;
+}
+.totals div { padding: 26px 30px; font-weight: 650; }
+.totals strong { display: block; font-size: clamp(26px,3.3vw,42px); letter-spacing: -.05em; line-height: 1.3; margin-top: 6px; color: white; }
+.totals div:last-child { color: #163c32; background: #c1f2dc; }
+.choice strong, .choice b { display: block; margin-top: 4px; }
+.breakdown h2 span, .result .row strong { color: #08664c; }
+.totals div:last-child strong { color: inherit; }
+.reportGrid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; margin: 20px 0; }
+.segmented { display: flex; gap: 4px; padding: 4px; background: #f3f2f8; border-radius: 10px; margin-top: 14px; }
+.segmented button { flex: 1; justify-content: center; padding: 8px 4px; line-height: 1.3; }
+.segmented [aria-pressed=true] { background: #fff; color: #5639be; box-shadow: 0 1px 4px #21114622; border-radius: 7px; }
+.settings p, .result p { font-size: 13px; }
+.hitRate { margin: 16px 0 19px; display: block; font-size: 13px; font-weight: 700; }
+.hitRate b { color: var(--purple); }
+.capacity { font-size: 13px; display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.capacity input { margin: 0; width: 17px; height: 17px; accent-color: var(--purple); }
+.breakdown h2 { justify-content: space-between; flex-wrap: wrap; }
+.savingsBar { display: flex; border-radius: 6px; overflow: hidden; height: 15px; margin: 22px 0; background: #eeedf3; }
+.breakdown dl, .breakdown dd { color: var(--ink); }
+.callout { padding: 13px 18px; border-radius: 9px; background: #ebe7ff; color: #40317a; }
+.linesTitle { font-size: 22px; margin: 30px 0 14px; }
+.result { margin-top: 14px; }
+.result h3 { margin: 12px 0 6px; font-size: 20px; letter-spacing: -.5px; }
+.result h3 svg { vertical-align: middle; margin: 0 4px; color: var(--purple); }
+.result h4 { margin: 20px 0 10px; }
+.result .note { font-size: 12px; }
+.choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.choice { border: 1px solid var(--border); border-radius: 11px; padding: 15px; }
+.choice:first-child { background: #f6f4ff; border-color: #c8bbf5; }
+.choice b { color: #5537bb; }
+.choice p { font-size: 12px; }
+@media (max-width: 830px) {
+  .reportGrid { grid-template-columns: 1fr; }
+  .totals div { padding: 19px; }
+}
+@media (max-width: 620px) {
+  .panel, .prompt { padding: 17px; }
+  .prompt .row, .result .row, .reportTitle { align-items: start; flex-direction: column; }
+  .prompt textarea { font-size: 16px; }
+  .totals { grid-template-columns: 1fr 1fr; }
+  .totals div { padding: 14px; font-size: 12px; }
+  .totals strong { font-size: 23px; }
+  .totals div:last-child { grid-column: span 2; }
+  .segmented button { font-size: 12px; }
+  .choices { grid-template-columns: 1fr; }
+  .choice { padding: 12px; }
+  .result h3 { font-size: 17px; }
+}
