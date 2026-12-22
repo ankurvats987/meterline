@@ -53,7 +53,6 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .breakdown h2 { justify-content: space-between; flex-wrap: wrap; }
 .savingsBar { display: flex; border-radius: 6px; overflow: hidden; height: 15px; margin: 22px 0; background: #eeedf3; }
 .breakdown dl, .breakdown dd { color: var(--ink); }
-.callout { padding: 13px 18px; border-radius: 9px; background: #ebe7ff; color: #40317a; }
 .linesTitle { font-size: 22px; margin: 30px 0 14px; }
 .result { margin-top: 14px; }
 .result h3 { margin: 12px 0 6px; font-size: 20px; letter-spacing: -.5px; }
@@ -81,4 +80,46 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .choices { grid-template-columns: 1fr; }
   .choice { padding: 12px; }
   .result h3 { font-size: 17px; }
+}
+
+.saveBox { background: #eeebff; border: 1px solid #d9d3fa; border-radius: 15px; padding: 21px 24px; }
+.saveBox p, .fixedSettings p { font-size: 13px; margin-top: 5px; }
+.saveBox .privacy { font-size: 12px; color: #54536b; margin-top: 12px; }
+.saveBox.talk { background: #222239; color: white; border-color: #222239; }
+.talk p, .talk .privacy { color: #ded9f4; }
+.talk .primary { background: #c1f2dc; color: #15392d; }
+.talk .primary:hover { background: #9de5c5; }
+.shareButton { color: #5034bd; padding: 10px 0; }
+.talk .shareButton { color: white; }
+.saved { background: #e5faef; border-color: #b1e0c9; }
+.shareActions, .shareActions a, .startLink { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.shareActions { gap: 16px; flex-shrink: 0; flex-wrap: wrap; }
+.contactFields { margin: 18px 0; display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 12px; }
+.contactFields label { font-size: 13px; font-weight: 700; min-width: 0; }
+.contactFields input, .contactFields select, .copyLink input {
+  font: inherit; font-weight: 500; background: white; color: var(--ink); padding: 10px 12px;
+  border: 1px solid #c2bfda; border-radius: 8px; margin-top: 6px; width: 100%; height: 44px;
+}
+.submitReport { margin-left: auto; }
+.saveBox [role=alert] { color: #922e20; }
+.saveBox.talk [role=alert] { color: #ffcbbe; }
+.fixedSettings dl { color: var(--ink); }
+.fixedSettings dd { text-align: right; color: #5236b4; font-weight: 700; }
+.publicTools { color: var(--muted); font-size: 13px; }
+.copyLink { max-width: 100%; min-width: 0; }
+.endLink { margin-top: 28px; }
+.report .volumes { margin-top: 4px; font-size: 12px; }
+@media (max-width: 850px) {
+  .saveBox .row, .saved { flex-direction: column; align-items: start; gap: 14px; }
+  .shareActions { width: 100%; justify-content: space-between; }
+  .contactFields { grid-template-columns: 1fr 1fr; }
+  .submitReport { margin-left: 0; }
+}
+@media (max-width: 620px) {
+  .saveBox { padding: 17px; }
+  .shareActions { gap: 10px; }
+  .shareActions .primary { font-size: 13px; padding: 10px 12px; }
+  .contactFields { grid-template-columns: 1fr; }
+  .contactFields input, .contactFields select { font-size: 16px; }
+  .submitReport { width: 100%; }
 }

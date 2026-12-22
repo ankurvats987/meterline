@@ -1,6 +1,6 @@
 # TokenTab
 
-TokenTab helps developers estimate their monthly LLM bill and compare the cost of switching models, routing easy requests, caching repeated input and batching work that can wait.
+TokenTab helps developers estimate their monthly LLM bill and compare the cost of switching models, routing easy requests, caching repeated input and batching work that can wait. You can share a snapshot with a teammate or email yourself the link.
 
 ## Run locally
 
@@ -42,3 +42,14 @@ The [pricing notes](PRICING_SOURCES.md) cover cache writes and minimums. Move th
 Copy `.env.example` to `.env.local` and set `OPENAI_API_KEY`, `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Restart Next.js. For Vercel, set the same server variables in the project and redeploy. Use a dedicated key and one shared persistent Upstash database with eviction disabled. Keep credentials out of Git.
 
 Select **Describe your workload** and enter a short example without sensitive data. Review the inferred fields and fill in missing counts. **Replace & calculate** overwrites the current draft. **Discard draft** keeps it. With no credentials, keep using the manual form. See [PROMPTS.md](PROMPTS.md) for the exact prompt, schema, daily budget and failure cases.
+
+## Save and share reports
+
+1. Use a dedicated Postgres database, for example a Neon project. Copy `.env.example` to `.env.local` if you haven't already. Set `DATABASE_URL` to the connection string with its TLS settings. Use a pooled URL for deployment. The server needs the table owner role because row security is enabled.
+2. Set `APP_URL=http://localhost:3000` for local development. Run `npm run db:setup` once with Node 24, or run [db/schema.sql](db/schema.sql) in the database SQL editor. Restart the app.
+3. For email, set `RESEND_API_KEY` and `REPORT_FROM` to a Resend key and verified sender address. With no sender or a failed send, the app still returns the saved link. It only calls [Resend](https://resend.com/docs/api-reference/emails/send-email) after the database transaction succeeds.
+4. On Vercel set the same server variables, replacing `APP_URL` with the public HTTPS origin. Initialize the production database before testing. Redeploy and open a shared link in a private browser window. Check that the page and its `/card` image are public.
+
+**Create link** shares a report without collecting contact details. **Email report** saves a new snapshot and sends its link. A link reveals costs, models and traffic to anyone who has it. Email, company, role and spend band stay private. For savings below $50 a month, visitors can opt into price alerts. Above $1,000 they can request a call. The form records these choices for follow-up.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for data flow, rate limits and failure handling. All credentials are server-only. Leave the manual calculator available even if these services are down.

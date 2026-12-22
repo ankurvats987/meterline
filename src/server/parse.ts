@@ -1,3 +1,4 @@
+import { readJson } from './body.ts'
 import { z } from 'zod'
 import { extraction, maxLength, requestBody, toReview } from '../intake.ts'
 import { reserve } from './limits.ts'
@@ -26,32 +27,13 @@ export function providerBody(description: string) {
   }
 }
 
-async function readDescription(request: Request) {
-  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return null
-  const reader = request.body?.getReader()
-  if (!reader) return null
-  const decoder = new TextDecoder('utf-8', { fatal: true })
-  let bytes = 0
-  let body = ''
-  while (true) {
-    const { value, done } = await reader.read()
-    if (done) break
-    bytes += value.byteLength
-    if (bytes > 12288) {
-      await reader.cancel()
-      return null
-    }
-    body += decoder.decode(value, { stream: true })
-  }
-  return requestBody.parse(JSON.parse(body + decoder.decode())).description
-}
-
 function failure(error: string, status: number) {
   return Response.json({ error }, { status })
 }
 
 export async function handleIntake(request: Request) {
-  const description = await readDescription(request).catch(() => null)
+  const parsed = requestBody.safeParse(await readJson(request, 12288).catch(() => null))
+  const description = parsed.success ? parsed.data.description : null
   if (!description) return failure(`Use 1–${maxLength} characters to describe your workload.`, 400)
   const key = process.env.OPENAI_API_KEY
   if (!key || !process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {

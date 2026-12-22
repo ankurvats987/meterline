@@ -1,6 +1,6 @@
 # Tests
 
-Use Node.js 24. Run `npm ci` once, then `npm test` to run all four files. No network access or API keys are needed during the tests.
+Use Node.js 24. Run `npm ci` once, then `npm test` to run all five files. No network access or API keys are needed during the tests.
 
 ## test/cost.test.ts
 
@@ -61,3 +61,26 @@ Run `node --test test/intake.test.ts`. These tests replace fetch with simulated 
 With no environment variables, try the text form. The existing estimate should stay editable. With the keys configured, try the example in [PROMPTS.md](PROMPTS.md). Check the inferred labels, edit a suggestion and discard it. Repeat and accept. Reload and check the accepted fields. A draft under review should never show a price.
 
 Reset the example. In the report, choose **Keep current** and check $216.00. Apply the commitment and check $172.80. Turn it off, switch to **Route 20%** and check 8,000 requests. **Best eligible model** should show $15.83 at a 75% hit rate and $2,690.03 in annual savings. The annual number uses the unrounded monthly amount.
+
+## test/reports.test.ts
+
+Run `node --test test/reports.test.ts`. The tests substitute storage and email functions. The Resend request test intercepts fetch before it reaches the network.
+
+1. Recompute the example and keep every contact field out of the public snapshot.
+2. Reject submitted prices, unexpected fields, invalid counts, long inputs and oversized JSON.
+3. Evaluate the $50 and $1,000 boundaries and reject a mismatched call request.
+4. Create an anonymous link without sending mail.
+5. Block writes after a rate limit and suppress mail on database failure.
+6. Submit one email after saving. Use the configured origin even with a different request host.
+7. Return a usable link after an email timeout.
+8. Reject malformed report IDs without a database connection.
+
+## Check saved reports with Postgres
+
+Run the [setup steps](README.md#save-and-share-reports) against a test database. Start with no email credentials.
+
+1. Select **Keep current** on the example. Open the email form and opt into price drops. Save. Expect a copyable link and a message about unavailable email.
+2. Open the link in a private window. Check $240 current cost, $216 estimated cost, $288 annual savings and a green batch bar matching the $24 legend entry. Check that the HTML contains no contact values and the card at `/r/<id>/card` shows $288.
+3. Edit the original to 400,000 requests and choose **Best eligible model**. Check the call option. Create a link without an email. The new link should differ, and the first should still show $288 in annual savings.
+4. In the same minute, try a sixth save from one IP. Expect HTTP 429. Check an invalid ID for a missing report.
+5. Configure a verified sender and use an inbox you control to check the real link before launch.

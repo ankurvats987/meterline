@@ -29,3 +29,11 @@
 **Learned:** The example repeats 30% of a 1,500-token prompt. That's only 450 tokens, so it doesn't reach Sol's 1,024-token cache minimum. Even a 100% hit rate saves nothing there.
 **Stuck on:** The intake tests use mock responses. I still need to check a real request with OpenAI and Upstash connected.
 **Tomorrow:** Save reports, add share links with previews and set up the email form.
+
+## Day 5 — 2026-12-22
+
+**Hours worked:** 9
+**Shipped today:** Added share links, a preview card and a form to email the report. People can ask for a call or sign up for price drops depending on how much they could save.
+**Learned:** The $24 batch saving was green in the calculator but purple on the shared page. Postgres returned the JSON keys in a different order. The chart now uses the same order as the legend.
+**Stuck on:** Saving works with local Postgres. I still need to test delivery to a real inbox with a verified sender.
+**Tomorrow:** Deploy the app, check the live links and email, and finish the write-up and demo.
